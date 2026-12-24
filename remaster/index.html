@@ -6,8 +6,8 @@
 <script>if(/^https?:$/.test(location.protocol)&&!/(\/|\.html)$/.test(location.pathname))location.replace(location.pathname+'/'+location.search)</script>
 <style>#ldg{position:absolute;inset:0;z-index:9;background:#0c0912;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}#ldg img{width:64px;height:64px;image-rendering:pixelated}#ldg b{width:160px;height:4px;background:#2a1e26}#ldg i{display:block;height:100%;width:4%;background:#ff9430;transition:width .2s}</style>
 <style>
-@font-face{font-family:big;src:url(a/0ec7d43ba35f.woff2)}
-@font-face{font-family:small;src:url(a/b8eb0a3da5fe.woff2)}
+@font-face{font-family:big;src:url(a/480a82163f31.woff2)}
+@font-face{font-family:small;src:url(a/06d8e5deffab.woff2)}
 
 html,body{margin:0;height:100%;background:#0c0912;overflow:hidden;font:round(calc(15px*var(--f,1)),var(--u,1px)) big,small,sans-serif;color:#f3e6cc;touch-action:none;user-select:none;-webkit-user-select:none}
 #c{position:absolute;image-rendering:pixelated;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -3401,7 +3401,7 @@ hWear();
 // 원소는 피해 %가 아니라 점에 묻는다: 원소 물건이 많을수록 색 점이 자주 찍히고, 쪼갤 때 점 셋의 색이 무엇이 터질지 정한다.
 const EK=['fire','ice','bolt','psn','light','dark'],EC={fire:'#ff8436',ice:'#74d4ff',bolt:'#ffe352',psn:'#a6e048',light:'#fff4c0',dark:'#b48aff'},ED={fire:'#a82e14',ice:'#2a6ab0',bolt:'#b07818',psn:'#4a7a1c',light:'#d8a040',dark:'#4c2a8c'},EN={fire:'화염',ice:'냉기',bolt:'번개',psn:'독',light:'빛',dark:'어둠'};
 Object.assign(GA,{
- fire:['화염','불붙은 적이 받는 피해 +20%',EC.fire,'불붙은 적이 지나간 자리에 불이 남는다','화염 쪼개기가 한 번 더 터진다'],
+ fire:['화염','불붙은 적이 받는 피해 +20%',EC.fire,'불붙은 적이 지나간 자리에 불이 남는다','화염이 섞인 쪼개기가 한 번 더 터진다'],
  ice:['냉기','느려지거나 언 적이 받는 피해 +20%',EC.ice,'쪼갠 적이 얼어붙는다','언 적이 쓰러지면 얼음 조각이 튄다'],
  bolt:['번개','번개가 두 번 더 이어진다',EC.bolt,'공격 열 번마다 번개가 떨어진다','번개에 맞은 적에게도 점이 찍힌다'],
  psn:['독','독이 네 번 더 쌓인다',EC.psn,'독에 걸린 적이 쓰러지면 독구름이 남는다','독구름 안의 적이 받는 피해 +35%'],
@@ -3458,37 +3458,37 @@ function pillar(x,y,m,r=26,k='light'){fxA('pil',x,y,.42,{r,c:EC[k],d:ED[k]});his
 const cloud=(x,y,r,t=4)=>{const o=Q.fx.find(f=>f.k==='cloud'&&Math.hypot(f.x-x,f.y-y)<20);if(o){o.t=Math.max(o.t,t);o.r=Math.max(o.r,r);return}fxA('cloud',x,y,t,{r,n:0})};
 const pull=(x,y,r,v=5)=>{for(const e of K.foes)if(live(e)&&!e.boss&&!e.par&&!e.sg&&e.k!=='pile'){const X=x-e.x,Y=y-e.y,d=Math.hypot(X,Y);if(d<r&&d>10){e.kx=X/d*(d-8)*v;e.ky=Y/d*(d-8)*v}}};
 const blast=(x,y,r,m,k,c)=>{K.rings.push({x,y,r:8,v:r*3.4,t:.28});kbit(x,y,c||[EC[k],'#ffffff',ED[k]],Math.min(26,8+r/4|0),r*2.2,6);kshake(Math.min(.4,r/200));hiss(500,.7,.22,.7,0,140,.3);fxA('puff',x,y,.32,{r,c:EC[k],d:ED[k]});inR(x,y,r,e=>eD(e,m,k))};
-// 한 원소만: 점 개수(1~3)만큼 커진다. 한 번 쪼갤 때 세기는 같은 색 셋 > 두 색 합동 > 세 색 합동 > 같은 색 둘 > 하나 (주인 결정)
-// 같은 색 셋은 그 원소를 많이 모을수록 세진다: 셋이면 두 색 합동과 비슷하고 여섯이면 가장 세다
-const e3S=k=>Math.max(.64,Math.min(1,.72+.28*((Q.g[k]||0)-3)/3));
+// 한 원소만: 점 개수(1~3)만큼 커진다. 물건 수가 같으면 한 원소로 몬 쪽 > 둘 > 셋 (주인 결정)
+// 점의 세기는 가장 많이 모은 원소를 따라간다. 무슨 색이 묻어도 같으니 새 원소를 주워도 약해지지 않고, 곁들인 원소 물건마다 조금씩 더 세진다 (주인 결정: 새 원소를 모을 때 손해가 없게)
+const eLv=()=>{let m=0,t=0;for(const k of EK){const n=Q.g[k]||0;t+=n;if(n>m)m=n}return(.4+.1*Math.max(1,m))*(1+.03*(t-m))};
 const E1={
  fire(e,n,s=1){const{x,y}=e,f=()=>{blast(x,y,[34,50,76][n-1],[.5,1.7,4.1][n-1]*s,'fire');for(let i=0;i<n*2-1;i++)gFlame(x+(kr()-.5)*n*24,y+(kr()-.5)*n*16,1.7,1,[.4,1,1.6][n-1]*s)};f();eD(e,[0,.3,1.9][n-1]*s,'fire');if(six('fire'))Q.late.push({t:.4,fn:f})},
  ice(e,n,s=1){const{x,y}=e;fxA('frost',x,y,.6,{r:[26,52,84][n-1]});blast(x,y,[26,52,84][n-1],[1,2.2,4.7][n-1]*s,'ice');eD(e,[.1,1.4,3.5][n-1]*s,'ice');inR(x,y,[26,52,84][n-1],q=>frz(q,[.6,1.1,1.8][n-1]))},
  bolt(e,n,s=1){bolt(e.x,mid(e),[1.1,2.4,4.8][n-1]*s,[1,4,6][n-1],e);eD(e,[1.2,3.9,8.8][n-1]*s,'bolt')},
- psn(e,n,s=1){psn(e,Math.round([2,3,4][n-1]*s));if(n>1){cloud(e.x,e.y,[0,44,66][n-1],[0,1,2][n-1]);eD(e,[0,.1,2.4][n-1]*s,'psn')}},
+ psn(e,n,s=1){psn(e,Math.round([2,3,4][n-1]*s));if(n>1){cloud(e.x,e.y,[0,44,66][n-1],[0,1,3][n-1]);eD(e,[0,.1,3][n-1]*s,'psn')}},
  light(e,n,s=1){const k=1+(six('light')?2:0),{x,y}=e;for(let i=0;i<k;i++)Q.late.push({t:.12*i+.01,fn(){pillar(x+(i?(kr()-.5)*70:0),y+(i?(kr()-.5)*44:0),[1.2,2.8,5.4][n-1]*s,[24,36,54][n-1])}});eD(e,[0,1.1,3.1][n-1]*s,'light');if(n>1)qHeal([0,.5,1.5][n-1],1)},
  dark(e,n,s=1){const{x,y}=e;fxA('hole',x,y,.7,{r:[24,72,124][n-1]});pull(x,y,[0,76,130][n-1]);inR(x,y,[24,60,90][n-1],q=>{eD(q,[1.2,2.4,5.2][n-1]*s,'dark');q.so=Math.max(q.so||0,2)});eD(e,[0,1.4,3.3][n-1]*s,'dark');wood(65,.4,.6)}};
 // 합동 효과의 [세기, 쪼갠 적에게 더 주는 피해]. 얼리거나 회복하는 것은 조금 낮다
-const E2C={fire_ice:[1.1,1.8],fire_bolt:[.68,.2],fire_psn:[1.5,1.6],fire_light:[1.1,0],fire_dark:[.32,1.5],ice_bolt:[2,1.2],ice_psn:[1.1,1.6],ice_light:[1.5,2],ice_dark:[1.1,1.5],bolt_psn:[.85,3],bolt_light:[.85,1.4],bolt_dark:[.95,0],psn_light:[.85,1.4],psn_dark:[.25,1.2],light_dark:[1,2]};
-// 두 원소가 섞이면 저마다 다른 일이 난다. m = E2C 세기 × (점 셋 1, 세 색 .48, 점 둘 .5)
+const E2C={fire_ice:[1.1,1.8],fire_bolt:[.68,.2],fire_psn:[1.3,1.6],fire_light:[1.2,.2],fire_dark:[.44,1.3],ice_bolt:[2,1.2],ice_psn:[1.1,1.6],ice_light:[2.15,1.9],ice_dark:[1.1,1.5],bolt_psn:[1,4.2],bolt_light:[.85,1.4],bolt_dark:[.95,.2],psn_light:[.85,1.4],psn_dark:[.4,2],light_dark:[1,2]};
+// 두 원소가 섞이면 저마다 다른 일이 난다. m = E2C 세기 × (점 셋 1.5, 세 색 1.3, 점 둘 .63) × 점의 세기 eLv
 const E2={
  fire_ice:['뜨거운 김','김이 넓게 터지고 적들이 느려진다',(e,m)=>{blast(e.x,e.y,96,3.4*m,'fire',['#ffffff','#dff4ff','#ffd8c0']);fxA('steam',e.x,e.y,1,{r:96});inR(e.x,e.y,96,q=>q.slo=Math.max(q.slo||0,2))}],
  fire_bolt:['불벼락','벼락이 네 번 떨어지고 그때마다 터진다',(e,m)=>{const{x,y}=e;for(let i=0;i<4;i++)Q.late.push({t:.05+i*.13,fn(){const L=K.foes.filter(q=>live(q)&&Math.hypot(q.x-x,q.y-y)<150),q=L[kr()*L.length|0];if(q){sky(q,1.1*m);blast(q.x,q.y,58,1.3*m,'fire')}}})}],
- fire_psn:['독 폭발','쌓인 독이 한꺼번에 터진다',(e,m)=>{fxA('puff',e.x,e.y,.4,{r:72,c:EC.psn,d:ED.fire});blast(e.x,e.y,72,2.8*m,'fire',[EC.psn,EC.fire,'#fff8dc']);inR(e.x,e.y,90,q=>{if(q.ps>0&&q.pt>0){const n=q.ps;q.ps=0;eD(q,.55*n*m,'psn')}})}],
- fire_light:['불기둥','불기둥이 다섯 번 솟으며 뻗는다',(e,m)=>{const a=Math.atan2(e.y-K.h.y,e.x-K.h.x),{x,y}=e;for(let i=0;i<5;i++)Q.late.push({t:.02+i*.09,fn(){const X=x+Math.cos(a)*i*30,Y=y+Math.sin(a)*i*24;pillar(X,Y,2*m,24,'fire');gFlame(X,Y,1.6)}})}],
- fire_dark:['검은 불','꺼지지 않는 검은 불이 5초 동안 탄다',(e,m)=>{inR(e.x,e.y,54,q=>{q.bk_=5;q.bm=1.05*m});fxA('puff',e.x,e.y,.45,{r:54,c:EC.dark,d:'#1a0a2a'});wood(82,.4,.7)}],
+ fire_psn:['독 폭발','쌓인 독이 한꺼번에 터진다',(e,m)=>{fxA('puff',e.x,e.y,.4,{r:72,c:EC.psn,d:ED.fire});blast(e.x,e.y,72,2.8*m,'fire',[EC.psn,EC.fire,'#fff8dc']);inR(e.x,e.y,90,q=>{if(q.ps>0&&q.pt>0){const n=Math.min(6,q.ps);q.ps=0;eD(q,.55*n*m,'psn')}})}],
+ fire_light:['불기둥','불기둥이 다섯 번 솟으며 뻗는다',(e,m)=>{const a=Math.atan2(e.y-K.h.y,e.x-K.h.x),{x,y}=e;for(let i=0;i<5;i++)Q.late.push({t:.02+i*.09,fn(){const X=x+Math.cos(a)*i*30,Y=y+Math.sin(a)*i*24;pillar(X,Y,2*m,40,'fire');gFlame(X,Y,1.6)}})}],
+ fire_dark:['검은 불','꺼지지 않는 검은 불이 5초 동안 탄다',(e,m)=>{inR(e.x,e.y,70,q=>{q.bk_=5;q.bm=1.05*m});fxA('puff',e.x,e.y,.45,{r:70,c:EC.dark,d:'#1a0a2a'});wood(82,.4,.7)}],
  ice_bolt:['얼음 번개','언 적들 사이로 번개가 퍼진다',(e,m)=>{inR(e.x,e.y,116,q=>{if(q!==e)zap(e.x,mid(e),q.x,mid(q),'#c8f4ff');frz(q,.8);struck(q,2*m)});fxA('frost',e.x,e.y,.5,{r:60});hiss(3400,1.2,.14,.6,0,900)}],
  ice_psn:['언 독','독이 얼었다가 깨진다. 쌓인 만큼 아프다',(e,m)=>{inR(e.x,e.y,80,q=>{psn(q,2);frz(q,.7);const n=q.ps||0;Q.late.push({t:.55,fn(){if(live(q)){eD(q,(.8+.45*n)*m,'ice');kbit(q.x,q.y,[EC.psn,'#e8fbff'],10,110,8);wood(1200,.1,.5)}}})})}],
  ice_light:['얼음 거울','빛줄기 여덟 개가 사방으로 뻗는다',(e,m)=>{const o=kr();for(let i=0;i<8;i++)kshot(e.x,mid(e),(i+o)/8*KA,340,{mine:1,wk:1,d0:15*m*(1+Q.s.el/100),el:'light',life:.55,r:6,pc:1,no:e,dw:'ray'});eD(e,2*m,'light');wood(1760,.3,.4,0,.4)}],
  ice_dark:['눈보라','눈보라가 적들을 빨아들인다',(e,m)=>{fxA('storm',e.x,e.y,1.7,{r:92,m,n:0})}],
  bolt_psn:['독 번개','번개가 이어지며 독을 옮긴다',(e,m)=>{psn(e,3);bolt(e.x,mid(e),1.7*m,5,e,{c:'#d4f060',f:q=>psn(q,3)})}],
  bolt_light:['천둥','큰 벼락이 떨어지고 둘레가 멈춘다',(e,m)=>{const{x,y}=e;for(let i=0;i<3;i++)zap(x+(i-1)*14,y-190,x,y,'#fffbe0');pillar(x,y,4*m,44);C.flash=Math.max(C.flash||0,.3);kshake(.5);wood(60,.5,1.3,0,.6);inR(x,y,60,q=>{eD(q,1.6*m,'bolt');frz(q,.7)})}],
- bolt_dark:['검은 번개','같은 적을 네 번 더 때린다',(e,m)=>{for(let i=0;i<4;i++)Q.late.push({t:.12+i*.14,fn(){const q=live(e)?e:near(e.x,e.y,140);if(q){zap(q.x+(kr()-.5)*70,mid(q)-70,q.x,mid(q),EC.dark);eD(q,1.7*m,'bolt');wood(140,.1,.5)}}})}],
- psn_light:['약','독이 약이 된다. 체력을 회복한다',(e,m)=>{blast(e.x,e.y,58,2.4*m,'light',[EC.psn,'#ffffff',EC.light]);inR(e.x,e.y,58,q=>psn(q,2));qHeal(2*m,1)}],
+ bolt_dark:['검은 번개','같은 적을 네 번 더 때린다',(e,m)=>{for(let i=0;i<4;i++)Q.late.push({t:.12+i*.14,fn(){const q=live(e)?e:near(e.x,e.y,140);if(q){zap(q.x+(kr()-.5)*70,mid(q)-70,q.x,mid(q),EC.dark);eD(q,1.7*m,'bolt');inR(q.x,q.y,60,z=>{if(z!==q)eD(z,.55*m,'dark')});wood(140,.1,.5)}}})}],
+ psn_light:['약','독이 약이 된다. 체력을 회복한다',(e,m)=>{blast(e.x,e.y,58,2.4*m,'light',[EC.psn,'#ffffff',EC.light]);inR(e.x,e.y,58,q=>psn(q,2));qHeal(1.7,1)}],
  psn_dark:['늪','늪이 생겨 적들이 빠진다',(e,m)=>{fxA('bog',e.x,e.y,3,{r:64,m,n:0})}],
  light_dark:['일식','모두 멈추고 한꺼번에 피해를 입는다',(e,m)=>{const{x,y}=e;Q.ecl=Math.max(Q.ecl||0,1.3);Q.late.push({t:1.2,fn(){fxA('puff',x,y,.5,{r:170,c:EC.light,d:EC.dark});inR(x,y,170,q=>eD(q,4*m,'dark'));kshake(.6);C.flash=.25;wood(73,.6,1.2,0,.5)}});wood(220,.7,.5,0,.7)}]};
 // 세 색이면 많이 모은 두 원소의 합동 효과가 조금 약하게, 남은 하나는 작게 덤으로. 모은 수가 같으면 돌아가며 짝이 바뀐다
-function eSplit(e,L){const c={};let n=0;for(const k of L)if(k){c[k]=(c[k]||0)+1;n++}if(!n)return;let ks=EK.filter(k=>c[k]),x3=null;if(ks.length===3){const w=Q.ec_||{},t=Q.tri=(Q.tri||0)+1,o=ks.map((k,i)=>[k,(w[k]||0)*10+(i+t)%3]).sort((a,b)=>b[1]-a[1]);x3=o[2][0];ks=EK.filter(k=>k===o[0][0]||k===o[1][0])}if(ks.length===1){const n=c[ks[0]];E1[ks[0]](e,n,n>2?e3S(ks[0]):1)}else{const k=ks.join('_'),d=E2[k];m=x3?.48:n>2?1:.5,q=E2C[k];d[2](e,m*q[0]);if(q[1])eD(e,m*q[1],ks[1]);if(x3)E1[x3](e,1);if(!(Q.nmT>K.t)){Q.nmT=K.t+.8;num(e.x,e.y-e.h-22,d[0],EC[ks[1]],2)}if(!Q.mx.includes(k)){Q.mx.push(k);if(!Q.busy)kmsg(`${EN[ks[0]]} + ${EN[ks[1]]} · ${d[0]}. ${d[1]}.`)}}}
+function eSplit(e,L){const c={};let n=0;for(const k of L)if(k){c[k]=(c[k]||0)+1;n++}if(!n)return;const lv=eLv();let ks=EK.filter(k=>c[k]),x3=null;if(ks.length===3){const w=Q.ec_||{},t=Q.tri=(Q.tri||0)+1,o=ks.map((k,i)=>[k,(w[k]||0)*10+(i+t)%3]).sort((a,b)=>b[1]-a[1]);x3=o[2][0];ks=EK.filter(k=>k===o[0][0]||k===o[1][0])}if(ks.length===1)E1[ks[0]](e,c[ks[0]],lv);else{const k=ks.join('_'),d=E2[k];m=(x3?1.3:n>2?1.5:.63)*lv,q=E2C[k];d[2](e,m*q[0]);if(c.dark)inR(e.x,e.y,90,q=>{q.so=Math.max(q.so||0,2);eD(q,.9*lv,'dark')});if(c.bolt&&tier('bolt',2))bolt(e.x,mid(e),(six('bolt')?3.2:1.4)*lv,six('bolt')?6:3,e);if(six('fire')&&c.fire)Q.late.push({t:.4,fn(){d[2](e,m*q[0]*.8)}});if(six('light')&&c.light)for(let i=1;i<3;i++)Q.late.push({t:.12*i,fn(){pillar(e.x+(kr()-.5)*70,e.y+(kr()-.5)*44,5.4*lv,54)}});if(q[1])eD(e,m*q[1],ks[1]);if(x3)E1[x3](e,1,lv);if(!(Q.nmT>K.t)){Q.nmT=K.t+.8;num(e.x,e.y-e.h-22,d[0],EC[ks[1]],2)}if(!Q.mx.includes(k)){Q.mx.push(k);if(!Q.busy)kmsg(`${EN[ks[0]]} + ${EN[ks[1]]} · ${d[0]}. ${d[1]}.`)}}}
 // ---- 피해 숫자. 원소마다 색이 다르다
 const NI={},nImg=c=>NI[c]||(NI[c]=(()=>{const x=mk(60,9);for(const[a,b,k]of[[0,1,'#140a12'],[2,1,'#140a12'],[1,0,'#140a12'],[1,2,'#140a12'],[1,1,c]]){x.fillStyle=k;for(let d=0;d<10;d++)for(let j=0;j<28;j++)if(DG[d][j]==='1')x.fillRect(d*6+j%4+a,(j>>2)+b,1,1)}return x.canvas})());
 function num(x,y,v,c,k=1){if(SET.num===0&&typeof v==='number')return;if(typeof v==='string'){pop(v,x,y,true);return}if(K.nums.length>36)K.nums.shift();const o={x:x+(Math.random()-.5)*8,y,v,c,k,t:.62};K.nums.push(o);return o}
@@ -3606,7 +3606,7 @@ function qBag(){if(!Q.on||Q.ui||K.out||K.leave||K.phase==='end')return;const e=(
   if(Q.big.length){const q=sec('큰 물건');for(const k of Q.big)add(q,'q_'+k,{n:BG[k][0],s:'',d:BG[k][1],bad:BG[k][2],c:'#ffc84a'})}if(Q.av||Q.oi.length){const q=sec('들고 쓰는 것');if(Q.av){const o={...avCard(Q.av.k).i,bad:0};o.st=`충전 ${Q.av.c} / ${AC_[Q.av.k][2]}`;add(q,'a_'+Q.av.k,o)}for(const k of Q.oi)add(q,'o_'+k,{n:OI_[k][0],s:'등잔 기름',d:OI_[k][1]+'. 이번 싸움 동안',c:OI_[k][2],st:'한 병이 타는 중에 다른 병을 부으면 섞여서 크게 터진다'})}if(Q.cb&&Q.cb.length){const q=sec('맞물림');for(const k of Q.cb){const[a,b]=k.split('+');add(q,'q_'+a,{n:CB_[k][0],s:`${FI[a][1]} + ${FI[b][1]}`,d:CB_[k][1],c:'#ffe08a'})}}const I=uq().sort((a,b)=>Q.g[FI[b][0]]-Q.g[FI[a][0]]||(FI[a][0]<FI[b][0]?-1:1));if(I.length){const q=sec('물건');for(const id of I)add(q,'q_'+id,{...info(id,1),gk:FI[id][0]},Q.n[id])}
   // 왼쪽 특성 줄에 올리면 단계별 효과가 모두 보이고, 그 특성의 물건이 도드라진다
   for(const[b,k,n]of T_){const j=L.length;b.onpointerenter=()=>sel(j);b.onclick=()=>sel(j);L.push({b,o:{c:GA[k][2],tr:k,m:n}})}
-  const tier=(k,n)=>{const h=e('div','h'),A=[h];h.append(e('b','',GA[k][0]),e('i','',`${n}개 모음`));for(const[m,i]of[[2,1],[4,3],[6,4]]){const p=e('p','ti'+(n>=m?' on':m===gNext(n)?' nx':''));p.append(e('b','',m+'개'),e('span','',GA[k][i]),e('em','',n>=m?'켜짐':`${m-n}개 더`));A.push(p)}if(EK.includes(k))A.push(e('p','g','같은 색 점 셋은 이 원소를 많이 모을수록 크게 터진다. 색이 섞이면 많이 모은 두 원소의 합동 효과가 나온다'));return A};
+  const tier=(k,n)=>{const h=e('div','h'),A=[h];h.append(e('b','',GA[k][0]),e('i','',`${n}개 모음`));for(const[m,i]of[[2,1],[4,3],[6,4]]){const p=e('p','ti'+(n>=m?' on':m===gNext(n)?' nx':''));p.append(e('b','',m+'개'),e('span','',GA[k][i]),e('em','',n>=m?'켜짐':`${m-n}개 더`));A.push(p)}if(EK.includes(k))A.push(e('p','g','점의 세기는 가장 많이 모은 원소를 따라간다. 같은 색 셋은 그 원소가 크게 터지고, 색이 섞이면 합동 효과가 나온다'));return A};
   let i=0;const sel=j=>{i=(j+L.length)%L.length;ebOn();L.forEach((q,n)=>q.b.classList.toggle('sel',n===i));d.style.setProperty('--c',L[i].o.c||'#e8d8b8');const o=L[i].o;d.replaceChildren(...(o.tr?tier(o.tr,o.m):fcard(o)));for(const q of L)q.b.classList.toggle('mate',!!o.tr&&q.o.gk===o.tr);L[i].b.scrollIntoView({block:'nearest'})},x=e('button','x','닫기'),shut=()=>{bgEl.style.display='none';Q.ui=null;document.body.classList.remove('picking');cv.focus()};x.onclick=shut;const rr=e('div','rr');rr.append(r,d);box.append(l,rr,x);bgEl.replaceChildren(box);bgEl.onclick=e=>{if(e.target===bgEl)shut()};
   Q.ui={gear:1,bag:1,at:performance.now(),shut,key(e){const m=KM[e.code];if(m==='l')sel(i-1);else if(m==='r')sel(i+1);else if(m==='u'||m==='d'){const a=L[i].b.getBoundingClientRect();let b=-1,bd=1e9;L.forEach((q,n)=>{if(!q.o.tr!==!L[i].o.tr)return;const c=q.b.getBoundingClientRect(),dy=(c.top-a.top)*(m==='d'?1:-1);if(dy>8){const v=dy*4+Math.abs(c.left-a.left);if(v<bd){bd=v;b=n}}});if(b>=0)sel(b)}else if(!e.repeat&&['Escape','Tab','Space','Enter','KeyE'].includes(e.code))shut()}};
   K.inp.fire=0;kmvstop();document.body.classList.add('picking');bgEl.style.display='flex';sel(0)}
