@@ -1321,7 +1321,7 @@ function fishTick(dt){const F=SX.fish;F.t-=dt;F.dip=Math.max(0,F.dip-dt*3);if(F.
   else if(F.s==='bite'){heroSay('놓쳤다.',1.2);F.s='wait';F.t=1.6;F.nib=1}
   else{const w=stg();if(w?.play==='fish'&&SX.n>=w.n){SX.fish=null;adv()}else{F.s='wait';F.t=1.2+Math.random()*1.8;F.nib=(Math.random()*3)|0;F.got=null}}}
 // ---- 누를 수 있는 자리 찾기
-function spots(){const s=stg(),L=[];if(s?.spots)s.spots.forEach((p,i)=>{if(p.home){const q=RM(...p.home);p.x=q[0];p.y=q[1]}if(!SX.got.includes(i)&&(!s.seq||i===SX.got.length))L.push({x:p.x,y:p.y,r:p.sit?30:24,btn:p.btn,q:1,fn:()=>useSpot(p,i)})});
+function spots(){const s=stg(),L=[];if(s?.spots)s.spots.forEach((p,i)=>{if(p.home){const q=RM(...p.home);p.x=q[0];p.y=q[1]}if(!SX.got.includes(i)&&(!s.seq||i===SX.got.length))L.push({x:p.x,y:p.y,r:p.sit?34:31,btn:p.btn,q:1,fn:()=>useSpot(p,i)})});
   if(s?.play==='fish'||!C2&&!s&&(ST.angler.step>=1)&&!SX.on&&mode!=='dark')L.push({x:FS.x,y:FS.y,r:20,btn:'낚시하기',fn:fishStart});if(s?.play==='sit')L.push({x:FS.x,y:FS.y,r:22,btn:'가만히 앉기',fn:()=>{hero.x=FS.x;hero.y=FS.y;hero.f='side';hero.flip=false;hero.mv=false;stick=null;SX.sitT=7.5;SX.sitP={play:1};todo()}});
   if(WK.on?.spot){const q=WK.on.spot(WK.w);if(q)L.push(q)}if(M.ch>9&&SX.main&&!WK.on&&mode!=='dark'&&(!C2||D.memo.hatch&&sroom()==='aunt'&&!stg()?.stay)){const m=mouth();L.push({x:m[0],y:m[1],r:34,btn:'굴에 내려가기',fn:qGo})}const wj=wjob();if(wj&&!wj.walk&&!WK.on)L.push({x:wj.x,y:wj.y,r:36,btn:wj.btn,q:1,fn:jobStart});if(M.spot)L.push({r:30,...M.spot,...(busyAsk()?{btn:'부탁은 미루고 '+M.spot.btn}:{})});travel(L);const se=seatSpot();if(se)L.push(se);L.push(...homeSpots());return L}
 const SND={fall:()=>{for(let i=0;i<4;i++)hiss(900+i*300,.4,1.4,.5,i*.5,600,.1,1)},cave:()=>{hiss(240,.8,2.2,.8,0,90,.6,1)},totem:()=>{bloop(1500,1900,.5,.12);bloop(1900,1500,.6,.1,.9)}};
@@ -1396,7 +1396,7 @@ function load_(){let o;try{o=JSON.parse(localStorage.getItem(KEY_))}catch{}if(!o
 // 숨은 것을 직접 찾아내는 놀이. 이것 말고는 이름에 '찾기'가 들어가도 화살표를 띄운다
 const SEEK_=/못 본 척|손뼉|한숨|가짜 찾|글씨가|임자 찾|열쇠 찾|틈 찾|솥뚜껑 찾|주인 찾기:|알 찾|보물 찾|찾아내기/;
 // 못 박기, 기둥 박기처럼 손을 써야 하는 자리 위에 까딱이는 작은 화살표. 찾아내는 놀이에는 안 뜬다
-function spotMark(g,cx,cy){if(uFree_()&&CHS[M.n]&&!indoor()&&uWant()!==und()&&!D.on&&!M.cut&&!M.card&&!K.on){const w=und()?uGate():[mouth()[0]+48,mouth()[1]+8],x=w[0]-cx,y=w[1]-cy-22;if(x<4||y<4||x>VW-4||y>VH+8)edgeMark(g,x,y);else{const Y=y-12+Math.sin(T*4)*2;[9,7,5,3,1].forEach((W,i)=>wpx(x-(W>>1)-1,Y+i,W+2,2,'#2a1626'));[9,7,5,3,1].forEach((W,i)=>wpx(x-(W>>1),Y+i,W,1,'#ffc85a'))}return}
+function spotMark(g,cx,cy){const rq=SX.on&&!SX.main,fw=uFree_()&&rq?folkWant():null;if(uFree_()&&(CHS[M.n]&&!rq?uWant()!==und():fw!==null&&fw!==und())&&!indoor()&&!D.on&&!M.cut&&!M.card&&!K.on){const w=und()?uGate():[mouth()[0]+48,mouth()[1]+8],x=w[0]-cx,y=w[1]-cy-22;if(x<4||y<4||x>VW-4||y>VH+8)edgeMark(g,x,y);else{const Y=y-12+Math.sin(T*4)*2;[9,7,5,3,1].forEach((W,i)=>wpx(x-(W>>1)-1,Y+i,W+2,2,'#2a1626'));[9,7,5,3,1].forEach((W,i)=>wpx(x-(W>>1),Y+i,W,1,'#ffc85a'))}return}
  const s=stg();if(!s||D.on||M.cut||M.card||SX.sitT>0||jobBusy())return;const jb=s.play==='job'&&JOBS[s.job],go_=s.follow&&s.x!=null?{x:s.x,y:s.y}:s.play==='chop'?V.chop:s.play==='pull'?{x:(s.at?.farmer||PPL('farmer').ho)[0],y:(s.at?.farmer||PPL('farmer').ho)[1]}:null,L=s.spots||(jb&&!jb.walk&&!WK.on&&jb.btn?[jb]:go_?[go_]:[]);const lv=y=>y<0?0:C2||y<UY?1:y<SY?2:3,me=lv(hero.y),who=s.to&&!SEEK_.test(s.todo||'')&&V.people.find(p=>p.s===s.to&&!p.off);
  {let bd=1e9,q=null;for(const[i,p]of[...L,...(who?[who]:[])].entries()){if(p.home||p!==who&&p!==jb&&p!==go_&&(SEEK_.test(s.todo||'')||SX.got.includes(i)||s.seq&&i!==SX.got.length)||lv(p.y)!==me)continue;const d=Math.hypot(p.x-hero.x,p.y-hero.y);if(d<bd){bd=d;q=p}}
   if(q){const x=q.x-cx,y=q.y-cy-14;if(x<4||y<4||x>VW-4||y>VH+8)edgeMark(g,x,y)}}
@@ -1841,7 +1841,9 @@ soup:{do:[
    ['아저씨 국도 괜찮았어요',[['away','거짓말은. …고맙다.']]]]},['plain','해 진다. 여기 앉아라. 다 식기 전에 먹자.']]}],
  end(){M.p=1;M.mi=0;save();play(SC.porch)}}};
 function mainDay(k,i=0){SX.main=k;SX.on=MD[k].who||'woodman';SX.low=false;FR.carry=null;M.todo='';M.spot=null;const L=MD[k].do;SX.i=Math.min(i,L.length-1);for(let j=0;j<SX.i;j++){const s=L[j];if('carry'in s)FR.carry=s.carry&&{...s.carry};for(const w in s.at||{})PPL(w).at=s.at[w];s.on?.();if(s.lead)PPL(s.lead).at=s.path.at(-1)}if(i){const s=L[SX.i],w=PPL(s.to||s.lead||s.follow||MD[k].who||'woodman'),j=s.play==='job'&&JOBS[s.job],q=s.spots&&s.spots[0],a=!s.to&&j&&j.x?[j.x+26,j.y-10]:!s.to&&q&&!q.home&&MD[k].who?[q.x+26,q.y]:(s.at||{})[w.s]||w.at||[w.ho[0],w.ho[1]];[hero.x,hero.y]=unst(a[0]-26,a[1]+10);[cam.x,cam.y]=camAt(hero.x,hero.y)}enter();save()}
-const unst=(x,y)=>{for(let r=0;r<60;r+=6)for(let a=0;a<6.3;a+=.7){const X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(!solid(X,Y)&&!solid(X-6,Y)&&!solid(X+6,Y))return[X,Y]}return[x,y]};
+// 설 자리: 벽 속이나 갇힌 틈이 아니라 넓게 걸어 다닐 수 있는 가장 가까운 자리
+const wide=(x,y)=>{const v=new Set(['0,0']),q=[[0,0]];for(let i=0;i<q.length&&q.length<40;i++)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=q[i][0]+a,Y=q[i][1]+b,k=X+','+Y;if(!v.has(k)&&free(x+X*8,y+Y*8)){v.add(k);q.push([X,Y])}}return q.length>=40};
+const unst=(x,y)=>{let f=null;for(let r=0;r<72;r+=6)for(let a=0;a<6.3;a+=.5){const X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(free(X,Y)){if(wide(X,Y))return[X,Y];f??=[X,Y]}}return f||[x,y]};
 // 장작 패기 칸: 하나 팰 때마다 나무꾼이 누구 몫인지 말한다
 function mainSplit(){const s=SX.main&&stg();if(!s||s.play!=='chop')return false;SX.n++;speak(s.speak[Math.min(s.speak.length,SX.n)-1],3);todo();if(SX.n>=s.n){C.next=99;setTimeout(()=>{if(C.on)endChop();C.log=null;C.next=.4;if(stg()===s)adv()},1300)}return true}
 // 장작을 살린 집 창문. 등을 걸기 전까지 그 집만 밝다(darkAt 은 그대로라 부탁은 안 열린다)
@@ -2254,7 +2256,7 @@ CHS.push({tale:'down3',todo:'눈 큰 아이를 따라 내려가기',btn:'줄 잡
 // 두 마을을 오가는 길. 하는 일이 다른 마을에 있으면 왼쪽 위에 먼저 가라고 나온다
 const uGate=()=>uv_(300,1084),uFree_=()=>!C2&&M.n>21&&M.ch>9,uWant=()=>!!CHS[M.n]?.und;
 function travel(L){if(!uFree_()||D.on||M.cut)return;if(und()){const[x,y]=uGate();L.push({x,y,r:30,btn:'위 마을로 올라가기',fn:()=>fade(()=>{warp(...unst(mouth()[0]+46,mouth()[1]+8));hero.f='down';todo()})})}else if(!indoor()){const m=mouth();L.push({x:m[0]+48,y:m[1]+8,r:26,btn:'굴 밑 마을로 내려가기',fn:()=>fade(()=>{warp(...uv_(300,1062));hero.f='up';todo()})})}}
-const uTodo=t=>t&&uFree_()&&CHS[M.n]&&uWant()!==und()&&!indoor()?(uWant()?'굴 밑 마을로 내려가기':'위 마을로 올라가기'):folkTodo(t);
+const uTodo=t=>t&&uFree_()&&CHS[M.n]&&!(SX.on&&!SX.main)&&uWant()!==und()&&!indoor()?(uWant()?'굴 밑 마을로 내려가기':'위 마을로 올라가기'):folkTodo(t);
 // 이야기 차례가 놓이는 마을로 사람을 옮긴다(ch1.js stage)
 function uStage(s){M.hush=s?.und?(s.hush??0):0;if(s?.und){PPL('eyek').off=false;PPL('eyek').at=uv_(...(s.ek||EK_));for(const w of UVP)PPL(w).off=w==='mak';if(!und())goU(300,1062)}else if(s&&und()&&!K.on)warp(...mouth())}
 function warp(x,y){hero.x=x;hero.y=y;[cam.x,cam.y]=camAt(x,y)}
@@ -3400,7 +3402,7 @@ eyek:{rel:['하늘을 같이 본 사이','색 이름을 지은 사이','얼굴�
  {open:[['plain','꼬마한테 줄 거 있어. 근데 못 고르겠어.'],['plain','우리 마을에서 제일 예쁜 돌이야. 깜깜할 때 막내랑 모은 거.'],{q:[
    ['어디 있는데?',[['plain','세 군데 숨겨 놨어. 도둑놈이 가져갈까 봐.'],['away','도둑놈이랑 같이 숨겼지만.']]],
    ['반짝거려?',[['plain','몰라. 깜깜할 때 골라서. 만지면 알아.']]]]},['plain','눈 감고 만져 봐. 제일 예쁜 걸로 갖다줘. 꼭 눈 감고.']],
-  do:[{todo:'눈 감고 돌 만져 보기',seq:1,spots:[us(560,1000,{btn:'눈 감고 만지기',icon:'stone3',think:'차갑다. 한쪽이 뾰족하다. 별처럼.'}),us(214,760,{btn:'눈 감고 만지기',icon:'stone3',think:'까끌까끌하다. 국 냄새가 난다. 아니다.'}),us(900,340,{btn:'눈 감고 만지기',icon:'stone3',think:'매끈매끈하다. 손에 쏙 들어온다. 이거다. 두 개가 붙어 있다.'})],nag:[['plain','눈 떴지? 뜨면 안 돼.']]},
+  do:[{todo:'눈 감고 돌 만져 보기',seq:1,spots:[us(560,1000,{btn:'눈 감고 만지기',icon:'stone3',think:'차갑다. 한쪽이 뾰족하다. 별처럼.'}),us(222,742,{btn:'눈 감고 만지기',icon:'stone3',think:'까끌까끌하다. 국 냄새가 난다. 아니다.'}),us(900,340,{btn:'눈 감고 만지기',icon:'stone3',think:'매끈매끈하다. 손에 쏙 들어온다. 이거다. 두 개가 붙어 있다.'})],nag:[['plain','눈 떴지? 뜨면 안 돼.']]},
    {on(){PPL('eyek').at=[250,740];PPL('kid_').at=[226,728]},carry:{k:'stone3',n:1},to:'kid_',scene:1,todo:'꼬마에게 돌 갖다주기',say:[['wow','선물? 나?'],['plain','제일 예쁜 돌이야. 진짜야.','eyek'],['plain','꼬마가 돌을 불에 비춰 봤다. 회색이다. 길에 있는 돌이랑 똑같다.','_'],['away','…….'],['plain','눈 큰 아이가 꼬마 얼굴을 봤다. 돌을 봤다. 처음 본 거다, 저 돌을 환한 데서.','_'],['sad','회색이네.','eyek'],['plain','아무 말도 못 하고 있는데, 꼬마가 말했다.','_'],['plain','눈 감고 만져 봐도 돼?'],['plain','꼬마가 눈을 꼭 감았다. 두 손으로 돌을 감쌌다.','_'],['wow','와.'],['wow','와. 진짜네.'],['smile','그치!','eyek'],{q:[
      ['두 개던데',[['plain','하나는 꼬마 거. 하나는 막내 거.','eyek']]],
      ['나도 만져 보자',[['smile','한 번만이야. 닳아!'],['plain','하나 더 있어. 그건 막내 거야.','eyek']]]]},['plain','막내가 그랬어. 이건 나중에 셋이 나누자고. 근데 두 개밖에 안 남았어.','eyek'],['plain','막내 줄에 갖다 놓자.']]},
@@ -3801,7 +3803,9 @@ function folk3Acts(A){if(!end_())return;const I=(k,x,y,b=y)=>A(b,(put,cx,cy)=>{c
  // 솥뚜껑을 쓴 달팽이: 찾을 때는 국집 것, 돌려준 뒤에는 깨진 것
  const lid=SX.on==='sleep'&&ST.sleep.step===0&&SX.i<2,S=UG.sn[3];if(lid||ST.sleep.step>=1){if(lid&&s?.spots){s.spots[0].x=S.x;s.spots[0].y=S.y+4}if(!lid||!SX.got.length)A(S.y+.5,(put,cx,cy)=>item(g,'lid3',S.x-cx-S.d*2,S.y-cy-13))}}
 // 부탁이 다른 마을에 있으면 어느 쪽으로 가야 하는지 한 줄 덧붙인다
-function folkTodo(t){if(!end_()||!t||indoor())return t;const s=stg();let u=null;if(s){const p=s.to&&PPL(s.to),q=s.spots?.find((_,i)=>!SX.got.includes(i)),j=s.play==='job'&&JOBS[s.job];u=p?(p.at||p.ho)[1]>=UY:q?q.y>=UY:j?.y?j.y>=UY:s.follow?s.y>=UY:null}else{const L=V.people.filter(p=>canAsk(p.s));if(L.length&&!L.some(p=>(p.y>=UY)===und()))u=!und()}return u!==null&&u!==und()?t+(u?'\n굴 밑 마을로 내려가기':'\n위 마을로 올라가기'):t}
+// 부탁 받은 일이 어느 마을에 있나: 참 밑 마을, 거짓 위 마을, null 모름
+function folkWant(){const s=stg();if(!uFree_()||indoor()||!s&&!end_())return null;let u=null;if(s){const p=s.to&&PPL(s.to),q=s.spots?.find((_,i)=>!SX.got.includes(i)),j=s.play==='job'&&JOBS[s.job];u=p?(p.at||p.ho)[1]>=UY:q?q.y>=UY:j?.y?j.y>=UY:s.follow?s.y>=UY:null}else{const L=V.people.filter(p=>canAsk(p.s));if(L.length&&!L.some(p=>(p.y>=UY)===und()))u=!und()}return u}
+function folkTodo(t){if(!t)return t;const u=folkWant();return u!==null&&u!==und()?t+(u?'\n굴 밑 마을로 내려가기':'\n위 마을로 올라가기'):t}
 // 주민과 대화. 지나갈 때는 머리 위 짧은 혼잣말, 말을 걸면 얼굴이 크게 나오는 대화.
 // 대화창: 평소에는 paper(나무판에 붙인 종이), 중요한 장면만 bare(배경 없이 글자만). 2026-12-23 사용자 확정. 말은 talks.js 에.
 // 표정: plain 평소 · smile 웃음 · wow 놀람 · sad 시무룩 · away 딴청
