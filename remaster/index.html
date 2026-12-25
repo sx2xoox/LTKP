@@ -2271,7 +2271,7 @@ JOBS.rope3={walk:1,
   const p=w.P[Math.min(w.P.length-1,w.k+4)],x=p[0]-cx,y=p[1]-cy;if(w.st<=0)for(let i=0;i<3;i++){const q=(T*.9+i/3)%1;gl.globalAlpha=(1-q)*.5;gl.fillStyle='#c8b480';gl.fillRect(x-1,y-4-q*10|0,2,2);gl.globalAlpha=1}}};
 // ---- 북으로 번호 받기: 소리가 북에 닿을 때 둥. 그래야 다음 사람이 부른다
 const ANS=[['하나!','smile',-1,-.7],['둘.','sleep',-.7,-.9],['셋이다.','rope',.05,-1],['넷!','soup',-1,.1],['다섯.','walln',1,.05],['여섯이요!','knit',1,.2],['…일곱. 얘 잔다.','smile',-.8,-.8],['여덟이다.','gatek',-.8,.9],['아홉!','eyek',-.9,.3],['열! 나!','drum',.3,.2]];
-JOBS.answer={x:800,y:672,btn:'북채 받기',hint:'소리가 북에 닿을 때',get cam(){return[800,UY+610]},
+JOBS.answer={x:800,get y(){return UY+672},btn:'북채 받기',hint:'소리가 북에 닿을 때',get cam(){return[800,UY+610]},
  start(w){w.i=0;w.q=0;w.r=0;w.go=.8;w.say=0;w.hit=0;w.bad=0;w.end=0},
  tick(w,dt){w.hit=Math.max(0,w.hit-dt);w.bad=Math.max(0,w.bad-dt);if(w.go>0){w.go-=dt;if(w.go<=0&&w.i<10){w.q=0;w.r=1;const a=ANS[w.i];w.v=Math.min(1.05,.68+w.i*.035);bloop(260+w.i*22,200+w.i*22,.12,.3)}return}
   if(w.i<10){w.q+=dt*w.v;if(w.q>1.2){w.go=.5;w.r=0;pop('…',ANSX(w.i)[0],ANSX(w.i)[1],false);says('drum',['어? 못 들었대! 다시!','놓쳤다! 다시 불러!'][(w.m=(w.m??-1)+1)%2],1.6)}return}
